@@ -4,6 +4,9 @@
 .env.local
 .env.*.local
 
+# scripts puntuales (seed, migraciones one-off) — no se versionan
+/scripts
+
 # dependencies
 /node_modules
 /.pnp

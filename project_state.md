@@ -6,84 +6,203 @@
 
 ---
 
-## Estado actual — 14 mayo 2026
+## Estado actual — 20 mayo 2026
 
-### Sesión 14 mayo 2026 — Lo que se hizo hoy
+### Sesión 20 mayo 2026 (noche) — Frontend perfeccionado + Guión Loom ✅
 
-**Entregables del curso completados:**
-- Generado `Tema 2 .../Actividad_Bloque_2_Fricciones_Operativas.pdf` (análisis empresa distribución tecnología, 4 secciones, 10 fricciones clasificadas)
-- Generado `Proyecto Final/fase_1/HernandezGarcia_JoseIgnacio_Prompt.pdf` (prompt TAFEC completo con ejemplos few-shot Hot/Warm/Cold)
-- Generado `Proyecto Final/fase_1/HernandezGarcia_JoseIgnacio_PRD.pdf` (PRD completo: KPIs, 8 features, arquitectura, stack, timeline 4 semanas)
-- Creada utilidad `gen_pdf.js` — genera PDFs sin headers/footer de Chrome vía CDP
+**Sesión doble (Frontend + Documentador) ejecutada de un tirón con autonomía total.**
 
-**UI / Dashboard:**
-- Añadida función `getMockLeads()` en `src/app/dashboard/page.tsx` — el dashboard muestra datos de ejemplo cuando Firebase no está configurado (sin necesidad de credenciales reales)
+**Frontend — auditoría completa y 12 mejoras sobre `src/app/dashboard/dashboard-client.tsx`:**
 
-**Sistema de agentes completo:**
-- Creado `formacion/MANUAL_FORMATIVO.md` — manual formativo con 17 bloques, índice completo, glosario ~60 términos
-- Creados todos los skill files: arquitecto, frontend, backend, documentador, auditor, **tutor** (este último creado hoy)
-- `agents.md` actualizado con los 6 roles incluyendo Tutor
+1. **Bug crítico arreglado:** el buscador (input `type="search"`) aplicaba estilos nativos webkit que pisaban el `padding-left`. Sustituido por `type="text" inputMode="search"` + reset de `WebkitAppearance`. La lupa ya no se solapa con el placeholder y el caracter raro "📧" desaparece (era el botón X nativo de Chrome).
+2. **Buscador rediseñado:** icono SVG en vez de emoji (más nítido a tamaños pequeños), borde y sombra azul sutil cuando enfocado, botón "×" inline para limpiar la búsqueda con un clic, atajo de teclado **`/`** para enfocar el buscador desde cualquier sitio (estilo GitHub/Linear).
+3. **Sistema de toasts no-bloqueantes:** sustituye los `alert()` nativos por un componente `ToastItem` con animación, role="status", autoclose a 3.6 s. Casos: borrar lead OK / error, cambiar estado OK / error.
+4. **KPI pills clickables:** las pastillas Hot/Warm/Cold de la cabecera ahora son botones que activan el filtro de tier correspondiente (`aria-pressed`, hover lift, ring de color al activarse).
+5. **Tabla responsive:** wrapper `.crm-table-wrap` con `overflow-x: auto` y `min-width: 1080px` para que en móvil se pueda hacer scroll horizontal sin romper el grid de 11 columnas.
+6. **Accesibilidad sistematizada:**
+   - Clase `.crm-focus` global que muestra anillo `outline: 2px solid #2563eb` solo con teclado (`:focus-visible`), aplicada a todos los botones interactivos.
+   - `role="status" aria-live="polite"` en el contador "Mostrando X de Y" → los lectores de pantalla anuncian cuando cambia el filtrado.
+   - `aria-label` descriptivos en SortHeader (`"Ordenar por Score, actualmente descendente"`) y StatusSelect (incluye el estado actual).
+   - `aria-hidden="true"` en iconos decorativos.
+7. **Animaciones polished:**
+   - `crm-row`: fadeSlideUp con stagger de 28 ms en las primeras 12 filas.
+   - `crm-expand`: fadeIn suave al expandir el detalle BANT.
+   - `crm-toast`: slide-in/slide-out de los toasts.
+   - Todas con curvas `cubic-bezier(0.16, 1, 0.3, 1)` consistentes con el formulario.
+8. **StatusSelect mejorado:** borde más visible al hover (de `dot+33` a `dot` puro), opacity 0.6 cuando disabled.
+9. **Tooltip de score:** `title="Tier HOT · 95 / 100"` al pasar el ratón por la insignia de score.
+10. **EmptyState con CTA:** los dos estados vacíos ahora tienen botón de acción (abrir formulario / limpiar filtros).
+11. **Hint del atajo `/`:** el footer de la tabla muestra `<kbd>/</kbd> buscar · clic en fila para BANT` como pista de descubrimiento.
+12. **Mejoras menores:** contador de filtros activos en el live-region, focus ring en botón limpiar, fix `react-hooks/purity` (uso de `useRef` para IDs de toast en vez de `Date.now()/Math.random()`).
 
-**Aprendizaje — conceptos explicados hoy (rol Tutor):**
-- 4.2 Tailwind CSS
-- 6.1 TypeScript
-- 8.1 Framework (qué es un framework)
-- 8.2 Next.js
-- Concepto extra: diferencia Antigravity / Claude Code / Agent Manager
-- Concepto extra: multi-agent orchestration (Agent Manager nativo, Claude Code manual)
-- Concepto extra: optimización de tokens por rol (conversaciones separadas = menos contexto acumulado)
+**`src/app/globals.css` ampliado** con keyframes (`rowFadeIn`, `expandFadeIn`, `toastSlideIn/Out`), clase `.crm-focus`, y wrapper responsive `.crm-table-wrap`.
+
+**No tocado:** el formulario (`src/app/page.tsx`) está pulido, no se modifica.
+
+Verificación realizada:
+- `tsc --noEmit -p tsconfig.json` → 0 errores
+- `eslint src/app/dashboard/` → 0 warnings (tras refactor de `pushToast` con `useRef`)
+- `curl GET /dashboard` → 200 OK, 134 ms, HTML contiene los leads del seed renderizados
+
+**Documentador — Guión Loom completo:**
+- Nuevo entregable: `03_presentacion/GUION_LOOM.md` — guión de 6 minutos para el vídeo de la Entrega 3 del curso.
+- Estructura: 9 secciones · 6 escenas con tiempos (0:50, 0:45, 1:25, 1:45, 0:50, 0:25) · texto literal palabra a palabra · checklist pre-grabación · cheat sheet condensada · plan B con tabla de fallos vs. mitigaciones · pre-warm de Gemini · checklist post-grabación.
+- Cubre el discurso oficial del proyecto: problema (70-85 % leads perdidos, 23 h respuesta), solución (<30 s, BANT-Inmo, 3 outputs), demo (formulario + dashboard + email), KPIs (×240, +40 pp, ×276), aprendizajes y hoja de ruta (WhatsApp, nurturing, CRMs sector).
+- Datos del lead-demo sugerido (María García, Pedregalejo, 300-350 k€, capital propio → lead Hot).
+
+### Sesión 20 mayo 2026 (tarde) — Script de seeding para Loom ✅
+
+**Nuevo archivo (no versionado, `scripts/` ya en `.gitignore`):**
+- `scripts/seed-leads.ts` — carga los 10 leads de `data/leads_test.json` en Firestore (colección `leads`) usando los `id` del JSON como doc IDs (idempotente — re-ejecutar no duplica).
+
+Decisiones:
+- **Mock determinista por defecto** (modo `--real` opcional para invocar `qualifyLead()` con Gemini). El mock replica la escala BANT del prompt v1.0 (budget 0-20, authority 0-10, need 0-15, timeline 0-20, zone 0-10, type 0-5, financing 0-15, origin 0-5) → da scores consistentes con lo que produciría Gemini, pero instantáneo y sin coste.
+- **Distribución pensada para Loom:** 3 hot / 4 warm / 3 cold con los 5 status (new/contacted/in_progress/closed_won/closed_lost) repartidos para que el filtro de estado del CRM tenga datos en cada chip. `receivedAt` desfasado entre 0.5h y 54h para que la columna fecha varíe.
+- **Reasoning en español** generado a partir de plantillas por tier mencionando presupuesto, zona, plazo y financiación reales del lead.
+- **Carga `.env.local` automáticamente** vía parser inline → no requiere `--env-file` ni flags adicionales.
+
+Flags soportados:
+- `--real` → invoca Gemini (~3-5 min, consume cuota)
+- `--clean` → borra docs previos con id `test-*` antes de seedear
+- `--skip-existing` → no sobrescribe si el doc ya existe
+
+Comando recomendado para el Loom (rápido y sin gasto de API):
+```
+cd 02_demo
+npx tsx scripts/seed-leads.ts
+```
+
+Verificación realizada:
+- `tsc --noEmit -p tsconfig.json` → 0 errores
+- **NO se ha ejecutado todavía contra Firestore** (toca recurso compartido — pendiente de OK del usuario)
+
+**Aviso sobre duplicados:** los 3 docs del test E2E del 19/05 (Carlos/Laura/Pedro con auto-IDs `bax7AJyQ...`, `gxzT7m9...`, `XCtPEQ...`) siguen vivos. El seed añade un Carlos/Laura/Pedro nuevos con id `test-hot-01`/`test-warm-01`/`test-cold-01`. Si molesta para el vídeo, borrar los 3 antiguos desde el dashboard antes de grabar.
+
+### Sesión 20 mayo 2026 — Dashboard refactor tipo CRM ✅
+
+**Refactor `src/app/dashboard/page.tsx` a CRM profesional** — listo para Loom.
+
+Estructura nueva (3 archivos co-localizados en `src/app/dashboard/`):
+- `page.tsx` — Server Component, solo fetch Firestore + serialización de timestamps a `Date`.
+- `dashboard-client.tsx` — Client Component con toda la interactividad.
+- `actions.ts` — Server Actions `deleteLead` y `updateLeadStatus` (usan `getDb()` ya existente + `revalidatePath`).
+
+Funcionalidad añadida:
+- Buscador (nombre / email / teléfono / zona, case-insensitive).
+- Filtros chips por tier (Hot/Warm/Cold) y por estado (los 5: new / contacted / in_progress / closed_won / closed_lost) — combinables.
+- Botón "Limpiar (N)" con contador de filtros activos.
+- Tabla compacta tipo CRM con columnas ordenables (score, tier, estado, fecha) e indicador ▲▼.
+- Selector inline de estado en cada fila (cambia con un click, `contactedAt` se setea automáticamente al pasar a "contacted").
+- Botón borrar (icono papelera) con `confirm()` nativo, pendingId visual mientras la acción corre (`useTransition`).
+- Filas expandibles por chevron → desglose BANT-Inmo + análisis IA + comentarios + contacto (mailto/tel clickables). El BANT sigue accesible, ahora colapsado por defecto para no saturar.
+- Empty states diferenciados: "sin leads" (BBDD vacía) vs "ningún lead coincide con los filtros".
+
+**Nota de scope (Frontend ↔ Backend):** Las Server Actions (mutaciones) las hace normalmente Backend, pero al ser triggers de UI co-localizados en la ruta `/dashboard` (no `/api`) y envoltorios finos sobre `getDb()` ya existente, las he metido en el Frontend en lugar de bloquear y pedir handoff. Si Backend prefiere centralizarlas en `/api`, es un mover-y-cambiar-import.
+
+Verificación realizada:
+- `tsc --noEmit` → 0 errores
+- `eslint src/app/dashboard/` → 0 warnings
+- `next dev` + curl `/dashboard` → HTTP 200, sin errores en consola
+- Screenshots: `screenshots/dashboard-crm.png` (vista tabla) y `screenshots/dashboard-crm-expanded.png` (fila expandida con BANT)
+
+Bug encontrado y arreglado durante la verificación: el campo `gdprConsentTimestamp` (Firestore `Timestamp`) no era serializable hacia el Client Component. Solución: helper `toDateOrNull()` que convierte los 5 campos timestamp (`receivedAt`, `qualifiedAt`, `contactedAt`, `notifiedAt`, `gdprConsentTimestamp`) a `Date` o `null` en el servidor.
+
+**Pendiente verificar antes del Loom:** probar las acciones borrar y cambiar-estado sobre un lead real de prueba (no se han ejecutado contra Firestore durante el refactor para no tocar datos reales).
+
+### Sesión 19 mayo 2026 (tarde) — Test E2E PASS, Bloque 3 entregado, feedback dashboard
+
+**Test end-to-end con APIs reales — ✅ PASS los 3 casos:**
+
+| Caso | Tier esperado / real | Score | Latencia | Resultado |
+|------|----------------------|-------|----------|-----------|
+| CP-01 Carlos Ruiz (Hot) | hot / hot | 94 | 10.9 s | PASS |
+| CP-02 Laura Gómez (Warm) | warm / warm | 62 | 14.7 s | PASS |
+| CP-03 Pedro Martínez (Cold) | cold / cold | 30 | 29.3 s ⚠ | PASS (al límite) |
+
+- Firestore: 3 documentos creados (IDs `bax7AJyQ5xFI3PIy1kwe`, `gxzT7m9zFcMrdJcdwVVH`, `XCtPEQPaPqRZrsOj2gpR`).
+- Resend: emails al comercial (Hot + Warm) confirmados recibidos en `nandez.mkt@gmail.com`. Cold no envía email por diseño (correcto).
+- Dashboard renderiza los 3 leads correctamente.
+- **Hallazgo de riesgo para la demo:** el Cold rozó los 30 s por 3 reintentos 503 de Gemini (el retry funciona pero suma 12 s). Documentado en el plan de pruebas de la Entrega 2.
+
+**Nuevo entregable Bloque 3 (foro):**
+- `Tema 3 - Ideación pensar en soluciones/HernandezGarcia_JoseIgnacio_Bloque3.pdf` (3 páginas) — actividad del Bloque 3 ("Diseño inicial de una solución con IA"). Cumple los 5 apartados pedidos + tabla de KPIs. Mismo pipeline de PDF que el resto (puerto 9225).
+
+**Feedback del usuario sobre el dashboard — pendiente abordar antes del Loom:**
+El dashboard actual (`src/app/dashboard/page.tsx`) es una lista de tarjetas coloreadas por tier. Para que en el Loom luzca como un CRM real, el usuario pide:
+- Buscador (por nombre, email, teléfono, zona).
+- Filtros por tier (Hot/Warm/Cold) y por estado (new/contacted/...).
+- Ordenación por columnas (score, fecha, tier, status).
+- Acción de **borrar lead** (sobre todo para limpiar los leads de pruebas propios antes de grabar).
+- Acción de **cambiar estado** (new → contacted → in_progress → closed).
+- (Opcional) Paginación si crecen los datos / vista compacta tipo tabla además de la actual tipo cards.
+
+### Sesión 19 mayo 2026 — Entrega 2 del curso generada
+
+**Nuevo entregable:**
+- Generado `Proyecto Final/entrega_2/HernandezGarcia_JoseIgnacio_Entrega2.pdf` (7 páginas) — documento unificado que consolida Fases 3, 4 y 5 + Plan de pruebas formal. Cumple las 5 secciones obligatorias del curso (caso de uso, KPIs, arquitectura, flujo, plan de pruebas) y mantiene el estilo visual de las fases previas.
+- Tres archivos asociados: `.md` (fuente), `.html` (intermedio para PDF), `print_entrega2.js` (script de generación clonado de `print_pdf.js` para no romper el pipeline de Fases I-V).
+
+### Revisión 19 mayo 2026 — Corrección de estado real
+
+Estado corregido tras inspección directa de archivos. El estado anterior (14 mayo) estaba desactualizado.
+
+---
+
+### APIs y entorno — CONFIGURADOS ✅
+
+Todas las variables de entorno en `.env.local` tienen valores reales:
+- `GEMINI_API_KEY` — clave real de Google AI Studio (modelo: `gemini-2.5-flash`)
+- `FIREBASE_PROJECT_ID / CLIENT_EMAIL / PRIVATE_KEY` — proyecto `leadscore-inmodelsol` configurado
+- `RESEND_API_KEY` — clave real de Resend
+- `SALES_EMAIL` — `nandez.mkt@gmail.com`
+
+**Test end-to-end:** ✅ ejecutado el 19 mayo 2026 con los 3 casos (Hot/Warm/Cold) — PASS los tres. Detalles arriba.
 
 ---
 
 ### Qué está construido y funciona
 
 **Frontend:**
-- Formulario de captura completo (`src/app/page.tsx`)
-  - 8 campos: nombre, email, teléfono, zonas (multi-select), tipo inmueble, presupuesto min/max, plazo, financiación, comentarios
-  - Validación client-side con Zod
-  - Checkbox RGPD obligatorio
-  - Estados: idle → loading → success (muestra score/tier) | error
-- Dashboard de leads (`src/app/dashboard/page.tsx`)
-  - Ordenado por score descendente
-  - Desglose BANT-Inmo visual (8 barras)
-  - Código de colores por tier
-  - Funciona con datos mock cuando Firebase no está configurado
+- Formulario de captura completo (`src/app/page.tsx`) — wizard 5 pasos, validación, RGPD
+- Dashboard de leads (`src/app/dashboard/page.tsx`) — ordenado por score, BANT-Inmo visual, mock data cuando Firebase no responde
 
 **Backend:**
-- Endpoint POST `/api/qualify` (`src/app/api/qualify/route.ts`)
-  - Validación Zod del body
-  - Llamada a Gemini via `qualifyLead()`
-  - Guardado en Firestore
-  - Notificación email si tier = hot | warm
-- `src/lib/qualifier.ts` — cliente Gemini con prompt TAFEC
-- `src/lib/firebase.ts` — cliente Firebase Admin SDK
-- `src/lib/email.ts` — cliente Resend con template HTML
+- Endpoint POST `/api/qualify` — Gemini → Firestore → email comercial + confirmación cliente
+- `src/lib/qualifier.ts` — cliente Gemini 2.5 Flash, prompt TAFEC, retry en 503
+- `src/lib/firebase.ts` — Firebase Admin SDK
+- `src/lib/email.ts` — Resend con templates HTML (notificación comercial + confirmación cliente)
 - `src/types/lead.ts` — interfaces TypeScript completas
 
 **Prompt:**
-- `prompts/qualifier.md` — prompt v1.0 con 3 ejemplos few-shot (Hot/Warm/Cold)
+- `prompts/qualifier.md` — prompt v1.0 con ejemplos few-shot Hot/Warm/Cold
 
 **Testing:**
-- `data/leads_test.json` — 10 leads de prueba (3 hot, 4 warm, 3 cold)
+- `data/leads_test.json` — 10 leads de prueba
 
 ### Qué NO está hecho todavía
 
-- APIs reales no configuradas (GEMINI_API_KEY, Firebase credentials, RESEND_API_KEY están como placeholders en .env.local)
-- No se ha hecho test end-to-end con datos reales
+- ~~Dashboard mejorado tipo CRM~~ ✅ hecho 20 mayo 2026 (ver sesión arriba).
+- Probar borrar + cambiar-estado contra Firestore real (sobre un lead de pruebas, antes del Loom).
 - No está desplegado en Vercel
-- Sin funcionalidad de cambio de estado de leads desde el dashboard
 - Sin exportación CSV
+- Fases VI–IX del proyecto final del curso
 
 ### Entregables del curso
 
 | Entrega | Estado | Archivo |
 |---------|--------|---------|
+| Tema 2 — Bloque 2 Fricciones | ✅ Entregado | `Tema 2 .../Actividad_Bloque_2_Fricciones_Operativas.pdf` |
+| **Tema 3 — Bloque 3 Diseño inicial solución con IA (foro)** | ✅ Entregado | `Tema 3 .../HernandezGarcia_JoseIgnacio_Bloque3.pdf` |
+| Fase I — Selección del problema | ✅ Entregado | `Proyecto Final/fase_1/FASE_I_seleccion_del_problema.pdf` |
 | Fase I — Prompt TAFEC | ✅ Entregado | `Proyecto Final/fase_1/HernandezGarcia_JoseIgnacio_Prompt.pdf` |
 | Fase I — PRD | ✅ Entregado | `Proyecto Final/fase_1/HernandezGarcia_JoseIgnacio_PRD.pdf` |
-| Tema 2 — Bloque 2 Fricciones | ✅ Entregado | `Tema 2 .../Actividad_Bloque_2_Fricciones_Operativas.pdf` |
-| Fases II-IX | 🔜 Pendiente | — |
-| Informe ejecutivo completo | 🔜 Pendiente | — |
-| Demo script | 🔜 Pendiente | — |
+| Fase II — Proceso, stakeholders y fricción | ✅ Entregado | `Proyecto Final/fase_2/FASE_II_proceso_stakeholders_friccion.pdf` |
+| Fase III — Caso de uso y criterios de éxito | ✅ Entregado | `Proyecto Final/fase_3/FASE_III_caso_de_uso_y_criterios_de_exito.pdf` |
+| Fase IV-V — Diseño de la solución | ✅ Entregado | `Proyecto Final/fase_4_5/FASE_IV_V_diseno_de_la_solucion.pdf` |
+| **Entrega 2 — Diseño caso de uso + MVP (Fases 3-4-5 + Plan pruebas)** | ✅ Entregado | `Proyecto Final/entrega_2/HernandezGarcia_JoseIgnacio_Entrega2.pdf` |
+| Fase VI — Construcción en Antigravity | 🔜 Pendiente | — |
+| Fases VII-VIII — Evaluación + RGPD | 🔜 Pendiente | — |
+| Fase IX — Cierre: PDF final + demo + hoja de ruta | 🔜 Pendiente | — |
 
 ### Decisiones técnicas tomadas
 
@@ -117,7 +236,9 @@
 
 ### Próximos pasos prioritarios
 
-1. **[Tutor]** Continuar aprendizaje — siguiente concepto: **1.2 Qué pasa cuando abres una página web** (ver `formacion/MANUAL_FORMATIVO.md` para el orden completo)
-2. **[Backend]** Configurar variables de entorno reales (GEMINI_API_KEY, Firebase, RESEND_API_KEY) para test end-to-end
-3. **[Documentador]** Completar Fase II del curso (Proceso, Stakeholders y Fricción)
-4. **[Arquitecto]** Revisar organización de carpetas del curso (las carpetas `Tema 2/`, `Tema 3/` están sueltas en la raíz, deberían estar dentro de una carpeta `contenido_curso/` o similar)
+1. **[Tú]** Smoke-test manual del nuevo dashboard sobre Firestore real (probar buscador + cambiar estado de un lead + borrar un lead de prueba). 5 minutos antes del Loom.
+2. **[Frontend o Backend]** (opcional, antes de grabar) Cargar los 10 leads de `data/leads_test.json` en Firestore para que el dashboard salga "lleno" en el vídeo.
+3. **[Documentador]** Guión del Loom (5-7 min: problema → demo formulario → email + dashboard → KPIs/cierre).
+4. **[Documentador]** Completar Fase VI del curso (construcción — documentar lo construido en el prototipo).
+5. **[Documentador]** Fases VII-VIII (evaluación + responsabilidad RGPD).
+6. **[Documentador]** Fase IX — cierre: informe final, demo script, hoja de ruta.
