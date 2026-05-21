@@ -57,3 +57,57 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+/* ── Dashboard CRM animations & a11y ──────────────────────── */
+
+@keyframes rowFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes expandFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+.crm-row {
+  animation: rowFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.crm-expand {
+  animation: expandFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.crm-toast {
+  animation: toastSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.crm-toast.is-leaving {
+  animation: toastSlideOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* Visible focus ring only for keyboard users */
+.crm-focus:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Make the dashboard table scroll horizontally on small screens
+   without breaking the column grid. */
+.crm-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.crm-table-wrap > * {
+  min-width: 1080px;
+}
