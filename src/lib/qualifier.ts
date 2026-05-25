@@ -5,7 +5,7 @@ import type { LeadFormData, QualificationResult } from "@/types/lead";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
 
-const PROMPT_VERSION = "qualifier-v1.0";
+const PROMPT_VERSION = "qualifier-v1.1";
 const MODEL = "gemini-2.5-flash";
 
 function buildPrompt(lead: Partial<LeadFormData>): string {
@@ -62,11 +62,29 @@ export async function qualifyLead(leadData: Partial<LeadFormData>): Promise<Qual
     throw new Error(`Estructura JSON incorrecta: ${JSON.stringify(result).slice(0, 200)}`);
   }
 
+  const breakdown = result.bantBreakdown ?? {};
+  // Fallback de seguridad: si el modelo no devuelve strategicReview, lo calculamos
+  // del lado del servidor con la misma regla que el prompt v1.1 — perfil financiero
+  // sólido (budget + timeline + financing >= 35) penalizado únicamente por zona.
+  const financialStrength =
+    Number(breakdown.budget ?? 0) +
+    Number(breakdown.timeline ?? 0) +
+    Number(breakdown.financing ?? 0);
+  const inferredStrategicReview =
+    result.tier === "cold" &&
+    Number(breakdown.zone ?? 10) <= 4 &&
+    financialStrength >= 35;
+  const strategicReview =
+    typeof result.strategicReview === "boolean"
+      ? result.strategicReview
+      : inferredStrategicReview;
+
   return {
     score: Math.min(100, Math.max(0, Math.round(Number(result.score)))),
     tier: result.tier,
     reasoning: result.reasoning,
-    bantBreakdown: result.bantBreakdown ?? {},
+    bantBreakdown: breakdown,
+    strategicReview,
     modelUsed: MODEL,
     promptVersion: PROMPT_VERSION,
   };

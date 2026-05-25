@@ -36,6 +36,7 @@ export interface QualificationResult {
   tier: LeadTier;
   reasoning: string;
   bantBreakdown: BANTBreakdown;
+  strategicReview: boolean;
   modelUsed: string;
   promptVersion: string;
 }
@@ -48,6 +49,7 @@ export interface Lead extends LeadFormData {
   tier: LeadTier;
   reasoning: string;
   bantBreakdown: BANTBreakdown;
+  strategicReview: boolean;
   modelUsed: string;
   promptVersion: string;
   status: LeadStatus;

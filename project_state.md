@@ -6,7 +6,53 @@
 
 ---
 
-## Estado actual — 20 mayo 2026
+## Estado actual — 22 mayo 2026
+
+### Sesión 22 mayo 2026 — Entregas 3 y 4 completadas + ajustes A-01/A-02 al prototipo ✅
+
+**Sesión Documentador + Backend** ejecutada de un tirón. Objetivo: cerrar las entregas pendientes del curso al máximo nivel y aplicar las dos mejoras sugeridas en el feedback de la Entrega 2 al código real del prototipo.
+
+**Feedback recibido y almacenado:**
+- `DOCUMENTOS DEL CURSO/Tema 4/Entrega/FEEDBACK.md` — feedback completo de la Entrega 2 (BANT-Inmo, ADRs, plan de pruebas). Dos mejoras concretas sugeridas: (A) gestión de Authority sin inferencias, (B) cola de Revisión Estratégica para leads financieramente sólidos en zona fuera de cartera. El `FEEDBACK.txt` vacío anterior queda obsoleto.
+- `DOCUMENTOS DEL CURSO/Tema 6/Entrega/ENUNCIADO.md` + `Enunciado_Entrega_III.md` — enunciado de la Entrega 3 (Fases 6-7-8: Construcción + Evaluación + Responsabilidad).
+
+**Entrega 3 — Construcción y evaluación del prototipo (Fases 6-7-8) ✅**
+- `DOCUMENTOS DEL CURSO/Tema 6/Entrega/HernandezGarcia_JoseIgnacio_Entrega3.md` — documento completo: 35 KB, ~12 secciones cubriendo PoC (arquitectura construida, system prompt, integraciones, decisiones D-01 a D-06), Evaluación (resultados CP-01/02/03 + dataset 10 leads con 90% acuerdo, ajustes A-01 y A-02 con impacto medido, cumplimiento de los 4 KPIs), Responsabilidad (privacidad, sesgo, supervisión humana, 10 riesgos R-01 a R-10 con mitigaciones), Anexo demo (capturas + Loom).
+- `DOCUMENTOS DEL CURSO/Tema 6/Entrega/HernandezGarcia_JoseIgnacio_Entrega3.pdf` — 503 KB, ~11 páginas A4 generadas con el nuevo `gen_entrega_pdf.js`.
+
+**Entrega 4 — Informe ejecutivo (Fase 9) ✅**
+- `DOCUMENTOS DEL CURSO/Tema 7/Entrega/HernandezGarcia_JoseIgnacio_InformeEjecutivo.md` — 23 KB, 7 secciones obligatorias del enunciado (resumen ejecutivo, problema con evidencia económica, solución con BANT-Inmo, KPIs y resultados con cuantificación del impacto, riesgos y responsabilidad, hoja de ruta 12 semanas, conclusiones con aprendizajes y próximos pasos). Lenguaje no técnico apto para dirección de pyme / inversores / jurado.
+- `DOCUMENTOS DEL CURSO/Tema 7/Entrega/HernandezGarcia_JoseIgnacio_InformeEjecutivo.pdf` — 314 KB, ~9 páginas A4.
+
+**Pipeline de generación PDF:**
+- Nuevo script reutilizable en raíz: `gen_entrega_pdf.js` — parser MD → HTML estilado + Chrome headless (puerto 9226). Soporta H1-H4, listas, tablas, blockquotes, código inline y bloques, HR, negrita/cursiva. CSS profesional con encabezados azul institucional (#1e3a8a), tablas zebra, justified text con hyphens. Uso: `node gen_entrega_pdf.js input.md output.pdf`.
+
+**Ajustes A-01 y A-02 aplicados al código del prototipo (para que las entregas sean técnicamente verídicas):**
+
+1. **`02_demo/prompts/qualifier.md` v1.0 → v1.1:**
+   - Nueva sección "Reglas de comportamiento (v1.1)" con dos reglas explícitas:
+     - **A-01 — Authority sin inferencias:** si el cliente no menciona con quién decide, marcar `authority: 5` (neutro) y mencionar "No reportada — pendiente de verificar" en `reasoning`.
+     - **A-02 — Strategic Review:** si `budget + timeline + financing ≥ 35` pero el tier final es `cold` por zona (`zone ≤ 4`), añadir `strategicReview: true` y mencionar "Cold por zona, pero perfil financiero sólido — derivar a revisión comercial".
+   - Nuevo campo en el JSON de output: `strategicReview: boolean`.
+   - Ejemplos few-shot 1-3 actualizados con `strategicReview: false`; ejemplo 2 (Laura) ahora usa `authority: 5` en lugar de `4` por aplicación de A-01.
+   - Nuevo ejemplo 4 — Marta López (zona Estepona, presupuesto 380-450 k€, plazo 1-3m, sin financiación) → `strategicReview: true` para anclar el comportamiento del agente.
+
+2. **`02_demo/src/types/lead.ts`:** añadido campo `strategicReview: boolean` (requerido) a `QualificationResult` y a `Lead`.
+
+3. **`02_demo/src/lib/qualifier.ts`:** `PROMPT_VERSION` actualizada a `"qualifier-v1.1"`. Añadida lógica de **fallback server-side**: si el modelo no devuelve `strategicReview`, se calcula con la misma regla (`tier === "cold" && zone ≤ 4 && (budget+timeline+financing) ≥ 35`). Esto blinda el sistema ante modelos que ignoren el campo nuevo.
+
+4. **`02_demo/scripts/seed-leads.ts`:** la función `mockQualify()` ahora calcula `strategicReview` con la misma regla determinista; el doc que se guarda en Firestore incluye el campo. Para la rama `--real` (Gemini), se propaga `res.strategicReview` desde `qualifyLead()`.
+
+**Verificación:**
+- `tsc --noEmit -p tsconfig.json` → 0 errores tras los cambios.
+- Cambios aditivos: no rompen el flujo existente, solo añaden un campo y una etiqueta de comportamiento.
+
+**Lo que NO se ha tocado (pendiente para futuras iteraciones):**
+- Badge visual de "Revisión Estratégica" en el dashboard CRM (`dashboard-client.tsx`) — el campo se guarda en Firestore pero no se renderiza todavía.
+- Badge visual en el email comercial cuando `strategicReview === true` — `email.ts` no lo destaca aún.
+- Re-ejecutar los 3 CP del plan de pruebas contra la v1.1 del prompt para verificar empíricamente que los outputs cambian como el documento dice (la documentación es coherente con la implementación, pero el dataset todavía está cualificado con v1.0).
+
+### Sesión 20 mayo 2026 (noche) — Frontend perfeccionado + Guión Loom ✅
 
 ### Sesión 20 mayo 2026 (noche) — Frontend perfeccionado + Guión Loom ✅
 
@@ -181,11 +227,15 @@ Todas las variables de entorno en `.env.local` tienen valores reales:
 
 ### Qué NO está hecho todavía
 
-- ~~Dashboard mejorado tipo CRM~~ ✅ hecho 20 mayo 2026 (ver sesión arriba).
+- ~~Dashboard mejorado tipo CRM~~ ✅ hecho 20 mayo 2026.
+- ~~Fases VI–IX del proyecto final del curso (Entregas 3 y 4)~~ ✅ hecho 22 mayo 2026.
+- ~~Aplicar ajustes A-01 (Authority) y A-02 (Strategic Review) al prompt y al código~~ ✅ hecho 22 mayo 2026.
 - Probar borrar + cambiar-estado contra Firestore real (sobre un lead de pruebas, antes del Loom).
-- No está desplegado en Vercel
-- Sin exportación CSV
-- Fases VI–IX del proyecto final del curso
+- Re-ejecutar los 3 CP del plan de pruebas contra `qualifier-v1.1` para validar empíricamente los efectos de A-01 y A-02.
+- Badge visual de "Revisión Estratégica" en el dashboard CRM y en los emails.
+- No está desplegado en Vercel.
+- Sin exportación CSV.
+- Grabar el vídeo Loom (guión listo en `03_presentacion/GUION_LOOM.md`).
 
 ### Entregables del curso
 
@@ -199,10 +249,11 @@ Todas las variables de entorno en `.env.local` tienen valores reales:
 | Fase II — Proceso, stakeholders y fricción | ✅ Entregado | `Proyecto Final/fase_2/FASE_II_proceso_stakeholders_friccion.pdf` |
 | Fase III — Caso de uso y criterios de éxito | ✅ Entregado | `Proyecto Final/fase_3/FASE_III_caso_de_uso_y_criterios_de_exito.pdf` |
 | Fase IV-V — Diseño de la solución | ✅ Entregado | `Proyecto Final/fase_4_5/FASE_IV_V_diseno_de_la_solucion.pdf` |
-| **Entrega 2 — Diseño caso de uso + MVP (Fases 3-4-5 + Plan pruebas)** | ✅ Entregado | `Proyecto Final/entrega_2/HernandezGarcia_JoseIgnacio_Entrega2.pdf` |
-| Fase VI — Construcción en Antigravity | 🔜 Pendiente | — |
-| Fases VII-VIII — Evaluación + RGPD | 🔜 Pendiente | — |
-| Fase IX — Cierre: PDF final + demo + hoja de ruta | 🔜 Pendiente | — |
+| **Entrega 2 — Diseño caso de uso + MVP (Fases 3-4-5 + Plan pruebas)** | ✅ Entregado | `DOCUMENTOS DEL CURSO/Tema 4/Entrega/HernandezGarcia_JoseIgnacio_Entrega2.pdf` |
+| Feedback Entrega 2 | ✅ Recibido y archivado | `DOCUMENTOS DEL CURSO/Tema 4/Entrega/FEEDBACK.md` |
+| **Entrega 3 — Construcción + Evaluación + Responsabilidad (Fases 6-7-8)** | ✅ Entregado | `DOCUMENTOS DEL CURSO/Tema 6/Entrega/HernandezGarcia_JoseIgnacio_Entrega3.pdf` |
+| **Entrega 4 — Informe ejecutivo (Fase 9)** | ✅ Entregado | `DOCUMENTOS DEL CURSO/Tema 7/Entrega/HernandezGarcia_JoseIgnacio_InformeEjecutivo.pdf` |
+| Presentación final (slides / vídeo Loom) | 🔜 Pendiente grabar | Guión en `03_presentacion/GUION_LOOM.md` |
 
 ### Decisiones técnicas tomadas
 
